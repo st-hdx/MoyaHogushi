@@ -46,7 +46,14 @@ struct PaywallView: View {
             .padding(.trailing, 20)
         }
         .task {
+            Analytics.shared.track(AnalyticsEvent.paywallShown)
             if purchase.packages.isEmpty { await purchase.loadOfferings() }
+            // 商品が取れないと「Proを始める」を押しても何も起きない。
+            // 痛みログではこれに1か月気づけなかったので、直接数える。
+            if purchase.packages.isEmpty {
+                Analytics.shared.track(AnalyticsEvent.paywallProductMissing,
+                                       ["reason": PurchaseManager.isConfigurable ? "empty" : "error"])
+            }
         }
     }
 
@@ -233,10 +240,16 @@ struct PaywallView: View {
         isPurchasing = true
         errorMessage = nil
         let startedAt = Date()
+        Analytics.shared.track(AnalyticsEvent.paywallTapped, ["package": package.identifier])
         do {
             try await purchase.purchase(package)
+            Analytics.shared.track(AnalyticsEvent.purchaseSucceeded, ["package": package.identifier])
             dismiss()
         } catch PurchaseError.cancelled {
+            Analytics.shared.track(AnalyticsEvent.purchaseCancelled, [
+                "package": package.identifier,
+                "elapsed_ms": String(Int(Date().timeIntervalSince(startedAt) * 1000)),
+            ])
             // タップから1秒未満のキャンセルは人間の操作ではなく、端末側の制限(スクリーンタイム等)で
             // 確認シートが出ないまま弾かれたと見なす。他アプリでも同じ現象を確認済み。
             if Date().timeIntervalSince(startedAt) < 1.0 {
@@ -247,6 +260,10 @@ struct PaywallView: View {
                 )
             }
         } catch {
+            Analytics.shared.track(AnalyticsEvent.purchaseFailed, [
+                "package": package.identifier,
+                "elapsed_ms": String(Int(Date().timeIntervalSince(startedAt) * 1000)),
+            ])
             errorMessage = (error as? LocalizedError)?.errorDescription ?? NSLocalizedString(
                 "purchase_failed_message",
                 value: "購入に失敗しました。時間をおいてもう一度お試しください。",
@@ -257,6 +274,7 @@ struct PaywallView: View {
     }
 
     private func restore() async {
+        Analytics.shared.track(AnalyticsEvent.restorePurchasesTapped)
         isRestoring = true
         errorMessage = nil
         do {

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		AF4ABEB1C345BA26D697998E /* MoyaHogushiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66E292EBF44A8B064C13306E /* MoyaHogushiApp.swift */; };
 		26476FDFAA217D278D1D5FC3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43EDC602F01BE01A37E8A7C4 /* Theme.swift */; };
+		B76BE07321CD8CB9FCF0E542 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEBCA436311CD288898BD901 /* AnalyticsService.swift */; };
 		6839A6AA23D9F1CA05FB9647 /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7409FA6F4CCE45F231E71023 /* AppLinks.swift */; };
 		F47A00CDE94C40E926179713 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3BBFD5452F6CF56AAD50E69 /* CloudSync.swift */; };
 		A2B28E10E8C62CFDCF6EDB2B /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65F2F96EFEB2F01DF1D759B /* Insights.swift */; };
@@ -47,6 +48,7 @@
 		611FF1D52FBAA2AA25A865DA /* MoyaHogushi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoyaHogushi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		66E292EBF44A8B064C13306E /* MoyaHogushiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoyaHogushiApp.swift; sourceTree = "<group>"; };
 		43EDC602F01BE01A37E8A7C4 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		DEBCA436311CD288898BD901 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		7409FA6F4CCE45F231E71023 /* AppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinks.swift; sourceTree = "<group>"; };
 		B3BBFD5452F6CF56AAD50E69 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		B65F2F96EFEB2F01DF1D759B /* Insights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Insights.swift; sourceTree = "<group>"; };
@@ -138,6 +140,7 @@
 		D199451F475AECB00A3A459B /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				DEBCA436311CD288898BD901 /* AnalyticsService.swift */,
 				7409FA6F4CCE45F231E71023 /* AppLinks.swift */,
 				B3BBFD5452F6CF56AAD50E69 /* CloudSync.swift */,
 				B65F2F96EFEB2F01DF1D759B /* Insights.swift */,
@@ -279,6 +282,7 @@
 			files = (
 				AF4ABEB1C345BA26D697998E /* MoyaHogushiApp.swift in Sources */,
 				26476FDFAA217D278D1D5FC3 /* Theme.swift in Sources */,
+				B76BE07321CD8CB9FCF0E542 /* AnalyticsService.swift in Sources */,
 				6839A6AA23D9F1CA05FB9647 /* AppLinks.swift in Sources */,
 				F47A00CDE94C40E926179713 /* CloudSync.swift in Sources */,
 				A2B28E10E8C62CFDCF6EDB2B /* Insights.swift in Sources */,
@@ -467,7 +471,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandagiken.moyahogushi.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -482,9 +486,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MoyaHogushi/MoyaHogushi.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Distribution";
-				CODE_SIGN_STYLE = Manual;
-				PROVISIONING_PROFILE_SPECIFIER = "MoyaHogushi App Store";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"MoyaHogushi/Preview Content\"";
 				DEVELOPMENT_TEAM = Y5RBKYD4FY;
@@ -500,7 +502,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandagiken.moyahogushi.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -521,7 +523,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandagiken.moyahogushi.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -544,7 +546,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandagiken.moyahogushi.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

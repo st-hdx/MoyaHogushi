@@ -45,6 +45,12 @@ final class MoyaStore: ObservableObject {
         entries.insert(saved, at: 0)
         save()
         sync.upsert(saved)
+        // 本文は送らない。「何件書いたか」だけを数える。
+        // Analyticsは@MainActorなので、件数を先に取り出してから渡す。
+        let total = String(entries.count)
+        Task { @MainActor in
+            Analytics.shared.track(AnalyticsEvent.entryAdded, ["total": total])
+        }
     }
 
     func delete(_ entry: MoyaEntry) {

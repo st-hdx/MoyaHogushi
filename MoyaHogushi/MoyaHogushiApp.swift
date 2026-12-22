@@ -17,6 +17,7 @@ struct MoyaHogushiApp: App {
                 .environmentObject(purchase)
                 .environmentObject(reminder)
                 .task {
+                    Analytics.shared.track(AnalyticsEvent.appOpened)
                     await purchase.start()
                     if purchase.isLoaded && !purchase.isPro {
                         await reminder.disableBecauseNotPro()
