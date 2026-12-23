@@ -155,6 +155,14 @@ PROJECT_SETTINGS = """\
 				SDKROOT = iphoneos;
 """.replace("{target}", DEPLOYMENT_TARGET)
 
+# Releaseだけは手動署名。自動署名のままだとCIのアーカイブが
+# 「No profiles for 'com.pandagiken.moyahogushi.app' were found」で落ちる。
+RELEASE_SIGNING = """\
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				PROVISIONING_PROFILE_SPECIFIER = "MoyaHogushi App Store";
+"""
+
 TARGET_SETTINGS = f"""\
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -474,7 +482,7 @@ pbxproj = f"""// !$*UTF8*$!
 		{uid('cfg:target:release')} /* Release */ = {{
 			isa = XCBuildConfiguration;
 			buildSettings = {{
-{TARGET_SETTINGS}			}};
+{TARGET_SETTINGS}{RELEASE_SIGNING}			}};
 			name = Release;
 		}};
 		{uid('uitest:cfg:target:debug')} /* Debug */ = {{
