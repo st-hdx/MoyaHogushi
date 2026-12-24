@@ -11,11 +11,19 @@ struct MoyaEntry: Identifiable, Codable, Equatable {
     var controllable: Bool?
     var action = ""
     var actionDone = false
+    /// 最後に実際に動かした「からだの一手」(`BodyAction.id`)。やらなかったときは nil。
+    ///
+    /// **Optional のままにしておくこと。** Codable の自動生成は、非Optionalのプロパティに
+    /// 初期値があってもキーが無ければ復号に失敗する。`MoyaStore.load()` は配列ごと
+    /// `try?` で読むので、1つでも落ちると過去の記録が丸ごと消える。
+    var bodyActionID: String?
 
     /// iCloud 同期で新しいほうを採用するための最終更新日時。古いデータには無いので createdAt で代用する。
     var modifiedAt: Date { updatedAt ?? createdAt }
 
     var hasAction: Bool { controllable == true && !action.isEmpty }
+
+    var bodyAction: BodyAction? { bodyActionID.flatMap(BodyAction.find) }
 }
 
 /// 記録には安定したIDだけを保存する(`rawValue`)。表示名はロケールごとに

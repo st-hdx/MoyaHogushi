@@ -148,6 +148,16 @@ struct EntryCard: View {
                     .font(.system(.footnote, design: .rounded))
                     .foregroundColor(Theme.tertiaryText)
             }
+
+            if let body = entry.bodyAction {
+                Label(body.title, systemImage: "figure.walk")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundColor(Theme.good)
+                    .accessibilityLabel(String(
+                        format: NSLocalizedString("journal.body_action_label", value: "からだの一手: %@", comment: "Body action row accessibility label"),
+                        body.title
+                    ))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)

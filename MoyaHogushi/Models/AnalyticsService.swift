@@ -200,6 +200,11 @@ enum AnalyticsEvent {
     static let appOpened = "app_opened"
     /// もやもやを1件書き終えた
     static let entryAdded = "entry_added"
+    /// 手放したあとに「からだの一手」を出した。params: ["id": BodyAction.id, "seq": 同じ記録で何個目か]
+    /// seq が伸びるほど、最初の提案が刺さっていないということ。
+    static let bodyActionShown = "body_action_shown"
+    /// その一手をやったと答えた。params: ["id": BodyAction.id]
+    static let bodyActionDone = "body_action_done"
     /// 購入画面を出した。params: ["trigger": 画面の名前]
     static let paywallShown = "paywall_shown"
     static let paywallTapped = "paywall_tapped"

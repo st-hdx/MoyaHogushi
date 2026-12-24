@@ -215,4 +215,80 @@ final class MoyaHogushiUITests: XCTestCase {
             print("NOTE: ロックカードまでスクロールできなかった(XCUITestのLazyVStackスクロールの既知の制約)。全11件の表示自体は確認済み。")
         }
     }
+
+    // MARK: - 11: 手放したあとの「からだの一手」
+
+    /// 「変えられない」を選んだときは決める一歩が無く、ここだけが唯一の出口になる。
+    /// 提案は書いた内容と時間帯で変わるので、特定の行動名ではなく導線そのものを検証する。
+    func testBodyActionAfterRelease() throws {
+        let app = makeApp()
+        app.launch()
+
+        XCTAssertTrue(waitFor(app.buttons["書いてみる"]))
+        app.buttons["書いてみる"].tap()
+
+        XCTAssertTrue(waitFor(app.staticTexts["1 / 4・書く"]))
+        let editor = app.textViews.element
+        editor.tap()
+        editor.typeText("週末の予定が決まらず、ずっと気になっている。")
+        let next1 = app.buttons["次へ"]
+        XCTAssertTrue(waitUntilEnabled(next1))
+        next1.tap()
+
+        XCTAssertTrue(waitFor(app.staticTexts["2 / 4・感じる"]))
+        app.buttons["不安"].tap()
+        app.buttons["次へ"].tap()
+
+        XCTAssertTrue(waitFor(app.staticTexts["3 / 4・考える"]))
+        choiceButton(app, startingWith: "変えられない").tap()
+        let next3 = app.buttons["次へ"]
+        XCTAssertTrue(waitUntilEnabled(next3))
+        next3.tap()
+
+        XCTAssertTrue(waitFor(app.staticTexts["4 / 4・手放す"]))
+        app.buttons["手放す"].tap()
+        XCTAssertTrue(waitFor(app.staticTexts["今日はちゃんと向き合えた。それでじゅうぶん。"], 6))
+
+        // 提案が出ている
+        let card = app.buttons["bodyActionCard"]
+        XCTAssertTrue(waitFor(card), "手放したのに、からだの一手が出ていない")
+        XCTAssertTrue(app.staticTexts["最後に、からだを1つ動かして終わりにしよう"].exists, "見出しが出ていない")
+        XCTAssertEqual(card.value as? String, "未完了")
+        let first = card.label
+        XCTAssertFalse(first.isEmpty, "提案にラベルが無い")
+        settle()
+        snap("11_body_action")
+
+        // 「別のを見る」で違うものに差し替わる
+        let shuffle = app.buttons["bodyActionShuffle"]
+        XCTAssertTrue(shuffle.exists, "「別のを見る」が出ていない")
+        shuffle.tap()
+        var second = card.label
+        let deadline = Date().addingTimeInterval(3)
+        while second == first && Date() < deadline {
+            usleep(100_000)
+            second = card.label
+        }
+        XCTAssertNotEqual(second, first, "「別のを見る」を押しても提案が変わらない")
+
+        // タップでやったことにする → 差し替えの導線は消える
+        card.tap()
+        XCTAssertTrue(waitFor(app.staticTexts["完了"], 3) || card.value as? String == "完了", "やったことにならない")
+        XCTAssertFalse(shuffle.exists, "完了後も「別のを見る」が残っている")
+        settle()
+        snap("12_body_action_done")
+
+        // 記録に残っている
+        app.buttons["ホームへ戻る"].tap()
+        XCTAssertTrue(waitFor(app.buttons["記録"]))
+        app.buttons["記録"].tap()
+        XCTAssertTrue(waitFor(app.staticTexts["全 1 件"]))
+        // 記録一覧の行は "からだの一手: 〇〇" というアクセシビリティラベルに差し替えてあるので、
+        // 行動名そのものではなく部分一致で探す。
+        let row = app.descendants(matching: .any)
+            .element(matching: NSPredicate(format: "label CONTAINS %@", second))
+        XCTAssertTrue(waitFor(row, 3), "やった一手(\(second))が記録一覧に出ていない")
+        settle()
+        snap("13_journal_with_body_action")
+    }
 }

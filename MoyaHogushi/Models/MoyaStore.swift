@@ -67,6 +67,17 @@ final class MoyaStore: ObservableObject {
         sync.upsert(entries[index])
     }
 
+    /// 「からだを1つ動かす」をやった/取り消したことを記録に残す。
+    /// 提案しただけでは書かない。実際に動かしたものだけが記録に残るようにする。
+    func setBodyAction(_ actionID: String?, for entryID: UUID) {
+        guard let index = entries.firstIndex(where: { $0.id == entryID }),
+              entries[index].bodyActionID != actionID else { return }
+        entries[index].bodyActionID = actionID
+        entries[index].updatedAt = Date()
+        save()
+        sync.upsert(entries[index])
+    }
+
     var pendingActions: [MoyaEntry] {
         entries.filter { $0.hasAction && !$0.actionDone }
     }
@@ -109,6 +120,9 @@ final class MoyaStore: ObservableObject {
             }
             if entry.controllable == false {
                 lines.append(NSLocalizedString("export.released_uncontrollable", value: "手放した(相手や状況次第)", comment: "Exported entry: released as uncontrollable"))
+            }
+            if let body = entry.bodyAction {
+                lines.append(String(format: NSLocalizedString("export.body_action", value: "からだの一手: %@", comment: "Exported entry: body action"), body.title))
             }
             return lines.joined(separator: "\n")
         }

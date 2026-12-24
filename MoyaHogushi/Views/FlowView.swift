@@ -14,6 +14,10 @@ struct FlowView: View {
     @State private var orbOpacity = 1.0
     @State private var orbOffset: CGFloat = 0
     @State private var isReleasing = false
+    @State private var bodyAction: BodyAction?
+    @State private var bodyActionDone = false
+    /// 「別のを見る」で出し終えたぶん。同じものを続けて出さないために覚えておく。
+    @State private var shownBodyActionIDs: Set<String> = []
 
     private static let fogByStep: [Int: Double] = [1: 1.0, 2: 0.72, 3: 0.46, 4: 0.24, 5: 0.0]
 
@@ -256,22 +260,91 @@ struct FlowView: View {
     }
 
     private var doneStep: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "sun.max")
-                .font(.system(size: 44, weight: .light))
-                .foregroundColor(Theme.accent)
-            Text(draft.hasAction
-                 ? LocalizedStringKey("一歩は決まった。あとは手を動かすだけ。もやもやは預かっておくね。")
-                 : LocalizedStringKey("今日はちゃんと向き合えた。それでじゅうぶん。"))
-                .font(.system(.body, design: .rounded))
-                .foregroundColor(Theme.text)
-                .multilineTextAlignment(.center)
-                .lineSpacing(5)
+        VStack(spacing: 16) {
+            VStack(spacing: 18) {
+                Image(systemName: "sun.max")
+                    .font(.system(size: 44, weight: .light))
+                    .foregroundColor(Theme.accent)
+                Text(draft.hasAction
+                     ? LocalizedStringKey("一歩は決まった。あとは手を動かすだけ。もやもやは預かっておくね。")
+                     : LocalizedStringKey("今日はちゃんと向き合えた。それでじゅうぶん。"))
+                    .font(.system(.body, design: .rounded))
+                    .foregroundColor(Theme.text)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(5)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 40)
+            .padding(.horizontal, 22)
+            .cardStyle()
+
+            bodyActionCard
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
-        .padding(.horizontal, 22)
-        .cardStyle()
+    }
+
+    /// 考えるのはここで打ち切り、最後にからだを1つだけ動かしてもらう。
+    /// 「変えられない」を選んだときは決める一歩が無いので、ここだけが唯一の出口になる。
+    @ViewBuilder
+    private var bodyActionCard: some View {
+        if let action = bodyAction {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("最後に、からだを1つ動かして終わりにしよう")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundColor(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Button { toggleBodyActionDone(action) } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: bodyActionDone ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 22))
+                            .foregroundColor(bodyActionDone ? Theme.good : Theme.accent)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(action.title)
+                                .font(.system(.body, design: .rounded).weight(.semibold))
+                                .foregroundColor(bodyActionDone ? Theme.tertiaryText : Theme.text)
+                                .strikethrough(bodyActionDone)
+                                .multilineTextAlignment(.leading)
+                            Text(action.detail)
+                                .font(.system(.footnote, design: .rounded))
+                                .foregroundColor(Theme.secondaryText)
+                                .lineSpacing(3)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Text(String(
+                            format: NSLocalizedString("body.minutes", value: "%d分", comment: "Rough duration of a body action"),
+                            action.minutes
+                        ))
+                        .font(.system(.caption, design: .rounded).monospacedDigit())
+                        .foregroundColor(Theme.tertiaryText)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(bodyActionDone ? Theme.cardSoft : Theme.accentSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(bodyActionDone ? Theme.line : Theme.accent, lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("bodyActionCard")
+                .accessibilityLabel(action.title)
+                .accessibilityValue(bodyActionDone
+                                    ? NSLocalizedString("完了", comment: "Action done")
+                                    : NSLocalizedString("未完了", comment: "Action not done"))
+
+                if !bodyActionDone {
+                    Button("別のを見る") { shuffleBodyAction() }
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundColor(Theme.accentInk)
+                        .accessibilityIdentifier("bodyActionShuffle")
+                }
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
     }
 
     // MARK: - Footer
@@ -349,6 +422,7 @@ struct FlowView: View {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.5 : 1.1)) {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            presentBodyAction()
             withAnimation(.easeInOut(duration: 0.4)) { step = 5 }
             requestReviewIfMilestoneReached()
         }
@@ -359,7 +433,40 @@ struct FlowView: View {
         orbOpacity = 1
         orbOffset = 0
         isReleasing = false
+        bodyAction = nil
+        bodyActionDone = false
+        shownBodyActionIDs = []
         go(to: 1)
+    }
+
+    // MARK: - からだの一手
+
+    private func presentBodyAction() {
+        guard let suggestion = BodyAction.suggest(for: draft, excluding: shownBodyActionIDs) else { return }
+        bodyAction = suggestion
+        shownBodyActionIDs.insert(suggestion.id)
+        let id = suggestion.id
+        let seq = String(shownBodyActionIDs.count)
+        Task { @MainActor in
+            Analytics.shared.track(AnalyticsEvent.bodyActionShown, ["id": id, "seq": seq])
+        }
+    }
+
+    private func shuffleBodyAction() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.easeInOut(duration: 0.2)) { presentBodyAction() }
+    }
+
+    private func toggleBodyActionDone(_ action: BodyAction) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let done = !bodyActionDone
+        withAnimation(.easeInOut(duration: 0.2)) { bodyActionDone = done }
+        store.setBodyAction(done ? action.id : nil, for: draft.id)
+        guard done else { return }
+        let id = action.id
+        Task { @MainActor in
+            Analytics.shared.track(AnalyticsEvent.bodyActionDone, ["id": id])
+        }
     }
 
     /// 手放す儀式を数回終えた、満足度の高いタイミングでレビューを依頼する。表示頻度は iOS 側が制限する。
